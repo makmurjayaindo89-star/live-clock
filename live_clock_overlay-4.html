@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Clock Overlay</title>
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .clock {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 24px;
+    border-radius: 18px;
+    background: rgba(10, 10, 14, 0.72);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 8px 30px rgba(0,0,0,.28);
+    color: white;
+    backdrop-filter: blur(8px);
+  }
+  .day {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+  .date {
+    margin-top: 4px;
+    font-size: 14px;
+    opacity: .88;
+  }
+  .time {
+    margin-top: 5px;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+  .zone {
+    margin-top: 2px;
+    font-size: 11px;
+    opacity: .72;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+<div class="clock">
+  <div class="day" id="day"></div>
+  <div class="date" id="date"></div>
+  <div class="time" id="time"></div>
+  <div class="zone">WIB • REAL TIME</div>
+</div>
+
+<script>
+const days = ["MINGGU","SENIN","SELASA","RABU","KAMIS","JUMAT","SABTU"];
+const months = ["JANUARI","FEBRUARI","MARET","APRIL","MEI","JUNI",
+                "JULI","AGUSTUS","SEPTEMBER","OKTOBER","NOVEMBER","DESEMBER"];
+
+function updateClock() {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric", month: "numeric", day: "numeric",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+    hour12: false
+  }).formatToParts(now);
+
+  const get = type => parts.find(p => p.type === type)?.value || "";
+  const y = Number(get("year"));
+  const m = Number(get("month"));
+  const d = Number(get("day"));
+  const h = get("hour");
+  const min = get("minute");
+  const sec = get("second");
+
+  const utc = new Date(now.toLocaleString("en-US", {timeZone:"Asia/Jakarta"}));
+  document.getElementById("day").textContent = days[utc.getDay()];
+  document.getElementById("date").textContent = `${d} ${months[m-1]} ${y}`;
+  document.getElementById("time").textContent = `${h}:${min}:${sec}`;
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
